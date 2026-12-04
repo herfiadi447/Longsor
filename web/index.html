@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luwu Landslide Susceptibility WebGIS — Random Forest &amp; Spatial CV</title>
+  <meta name="description" content="Peta Kerentanan Tanah Longsor Kabupaten Luwu, Sulawesi Selatan berbasis Random Forest dan Spatial Block Cross-Validation." />
+
+  <!-- Fonts: JetBrains Mono (terminal/geo) + Inter (clean body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- MapLibre GL JS (Open Source, No API Key) -->
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+
+  <!-- Chart.js for Feature Importance & ROC Curve -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Header Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="status-dot" aria-hidden="true"></span>
+      <div>
+        <h1 class="brand-title" data-i18n="title">Kerentanan Tanah Longsor — Kab. Luwu</h1>
+        <p class="brand-sub" data-i18n="subtitle">Sulawesi Selatan · Random Forest · 5-Fold Spatial Block CV · 60 m UTM 51S</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="btn-mobile-panel" class="btn btn-accent mobile-only" type="button" aria-expanded="false">
+        <span data-i18n="btnPanel">Panel Analisis</span>
+      </button>
+      <div class="segmented" role="group" aria-label="Language">
+        <button id="lang-id" class="seg-btn active" type="button">ID</button>
+        <button id="lang-en" class="seg-btn" type="button">EN</button>
+      </div>
+      <button id="btn-theme" class="btn" type="button" title="Toggle Dark/Light Theme">
+        <span id="theme-icon">☀</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Interactive Sidebar / Mobile Drawer -->
+    <aside id="sidebar" class="sidebar" aria-label="Control and Analytics Panel">
+      <!-- Navigation Tabs -->
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="layers" role="tab" aria-selected="true" data-i18n="tabLayers">Layer</button>
+        <button class="tab-btn" data-tab="analytics" role="tab" aria-selected="false" data-i18n="tabAnalytics">Model</button>
+        <button class="tab-btn" data-tab="stats" role="tab" aria-selected="false" data-i18n="tabStats">Statistik</button>
+        <button class="tab-btn" data-tab="methodology" role="tab" aria-selected="false" data-i18n="tabMethod">Metodologi</button>
+      </nav>
+
+      <!-- TAB 1: LAYERS & LEGEND -->
+      <section id="tab-layers" class="tab-panel active">
+        <!-- KPI Strip -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label" data-i18n="kpiAuc">RF Spatial AUC</span>
+            <span class="kpi-value" id="kpi-auc">—</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label" data-i18n="kpiAcc">Akurasi CV</span>
+            <span class="kpi-value" id="kpi-acc">—</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label" data-i18n="kpiPts">Titik Longsor</span>
+            <span class="kpi-value" id="kpi-pts">—</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label" data-i18n="kpiHigh">Tinggi+Sg.Tinggi</span>
+            <span class="kpi-value" id="kpi-high">—</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="secPrimary">Layer Kerentanan</h2>
+            <span class="mono-tag">EPSG:32751 → 3857</span>
+          </div>
+
+          <label class="toggle-row">
+            <input type="checkbox" id="toggle-susc" checked />
+            <span data-i18n="layerSusc">Peta Kerentanan Longsor (5 Kelas)</span>
+          </label>
+
+          <div class="slider-row">
+            <div class="slider-label">
+              <span data-i18n="opacityLabel">Opasitas Raster</span>
+              <span id="opacity-val" class="mono">80%</span>
+            </div>
+            <input type="range" id="opacity-slider" min="0" max="100" value="80" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="secVector">Layer Vektor</h2>
+          </div>
+          <label class="toggle-row">
+            <input type="checkbox" id="toggle-landslides" checked />
+            <span class="swatch dot-ls"></span>
+            <span data-i18n="layerLandslides">Titik Longsor BNPB (n=246)</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="toggle-admin" checked />
+            <span class="swatch line-admin"></span>
+            <span data-i18n="layerAdmin">Batas Kecamatan (21 Kec.)</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="toggle-faults" />
+            <span class="swatch line-fault"></span>
+            <span data-i18n="layerFaults">Sesar / Struktur Geologi (BNPB)</span>
+          </label>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="secFactors">Faktor Pengondisi (Overlay)</h2>
+          </div>
+          <div class="radio-group" id="factor-radios">
+            <label class="radio-row">
+              <input type="radio" name="factor" value="none" checked />
+              <span data-i18n="factorNone">Tidak aktif (hanya kerentanan)</span>
+            </label>
+            <label class="radio-row">
+              <input type="radio" name="factor" value="slope" />
+              <span data-i18n="factorSlope">Kemiringan Lereng (Copernicus DEM)</span>
+            </label>
+            <label class="radio-row">
+              <input type="radio" name="factor" value="rainfall" />
+              <span data-i18n="factorRain">Curah Hujan Tahunan (CHIRPS 2020–24)</span>
+            </label>
+            <label class="radio-row">
+              <input type="radio" name="factor" value="dist_fault" />
+              <span data-i18n="factorFault">Proksimitas Sesar Geologi</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card hint-card">
+          <p data-i18n="clickHint">💡 Klik di mana saja pada wilayah Kabupaten Luwu untuk melihat probabilitas longsor, kelas kerentanan, kemiringan, dan elevasi piksel.</p>
+          <div class="btn-row">
+            <button id="btn-fit-luwu" class="btn btn-sm" type="button" data-i18n="btnFitLuwu">Zoom Kab. Luwu</button>
+            <button id="btn-fit-hotspots" class="btn btn-sm" type="button" data-i18n="btnFitHotspot">Zoom Zona Longsor</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: MODEL ANALYTICS (ROC, FEATURE IMPORTANCE, CONFUSION MATRIX) -->
+      <section id="tab-analytics" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="chartFiTitle">Feature Importance (Mean |SHAP| &amp; Gini)</h2>
+            <div class="segmented segmented-sm">
+              <button id="fi-shap" class="seg-btn active" type="button">SHAP</button>
+              <button id="fi-gini" class="seg-btn" type="button">Gini</button>
+            </div>
+          </div>
+          <div class="chart-wrap chart-tall">
+            <canvas id="chart-fi"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="chartRocTitle">Kurva ROC (5-Fold Spatial Block CV)</h2>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart-roc"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="secModelComp">Perbandingan Model &amp; Confusion Matrix</h2>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="model-comp-table">
+              <thead>
+                <tr>
+                  <th data-i18n="colModel">Model</th>
+                  <th>AUC</th>
+                  <th data-i18n="colAcc">Akurasi</th>
+                  <th>Prec</th>
+                  <th>Rec</th>
+                  <th>F1</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="cm-box" id="cm-summary"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: AREA STATISTICS PER KECAMATAN -->
+      <section id="tab-stats" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="secClassDist">Distribusi Kelas Kab. Luwu</h2>
+            <span class="mono-tag" id="total-area-tag">—</span>
+          </div>
+          <div id="class-bars" class="class-bars"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="secKecTable">Statistik Luas per Kecamatan</h2>
+          </div>
+          <p class="muted-note" data-i18n="kecClickNote">Klik baris kecamatan untuk zoom ke wilayah tersebut di peta.</p>
+          <div class="table-wrap table-scroll">
+            <table class="data-table" id="kec-table">
+              <thead>
+                <tr>
+                  <th data-i18n="colKec">Kecamatan</th>
+                  <th class="num" data-i18n="colTotalKm">Luas (km²)</th>
+                  <th class="num" data-i18n="colHighKm">Tinggi+ST (km²)</th>
+                  <th class="num" data-i18n="colHighPct">%</th>
+                  <th class="num" data-i18n="colLsCnt">Longsor</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: METHODOLOGY & LIMITATIONS -->
+      <section id="tab-methodology" class="tab-panel">
+        <div class="card prose" id="methodology-content"></div>
+      </section>
+    </aside>
+
+    <!-- Map Container -->
+    <section class="map-stage" aria-label="Interactive Map">
+      <div id="map"></div>
+
+      <!-- Floating Legend -->
+      <div id="legend" class="map-legend">
+        <div class="legend-title" id="legend-title" data-i18n="legendSusc">Kelas Kerentanan (Probabilitas P)</div>
+        <div id="legend-items" class="legend-items"></div>
+      </div>
+
+      <!-- Map Footer Attribution -->
+      <footer class="map-footer" id="map-footer">
+        <span data-i18n="attribution">Data: BNPB Geoportal · Copernicus DEM GLO-30 · CHIRPS v2.0 · ESA WorldCover 2021 · ISRIC SoilGrids v2.0 · OpenStreetMap · GADM v4.1 · Basemap © OpenStreetMap contributors</span>
+      </footer>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
