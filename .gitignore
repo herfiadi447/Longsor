@@ -1,0 +1,12 @@
+# Virtual environment & caches
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+
+# Large raw & intermediate geospatial rasters (reproducible via scripts/)
+data/raw/
+data/processed/*.tif
+data/processed/*.png
