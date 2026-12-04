@@ -2,7 +2,7 @@
 
 Pemetaan kerentanan tanah longsor berbasis *machine learning* (**Random Forest** dengan **5-Fold Spatial Block Cross-Validation** dan interpretabilitas **SHAP**) untuk **Kabupaten Luwu, Provinsi Sulawesi Selatan** (21 kecamatan, luas 2.901,10 km²), disajikan sebagai **WebGIS interaktif statis** berbasis MapLibre GL JS tanpa backend dan tanpa API key berbayar.
 
-> **Demo Live:** *(Akan diperbarui setelah deploy Vercel dari repo ini; folder output = `web/`)*
+> **Demo Live:** [https://longsor-eta.vercel.app/](https://longsor-eta.vercel.app/) *(di-deploy via Vercel; folder output = `web/`)*
 
 ---
 
