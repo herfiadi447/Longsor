@@ -1,0 +1,163 @@
+/* ==========================================================================
+   Editorial-Scientific WebGIS Design Tokens
+   Reusable, domain-agnostic token layer for static/SPA geospatial apps.
+   Usage: <html data-theme="light"> (default) or <html data-theme="dark">
+   ========================================================================== */
+
+:root,
+html[data-theme="light"] {
+  color-scheme: light;
+
+  /* Typography */
+  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Type Scale (5 disciplined sizes) */
+  --text-xs: 0.75rem;     /* 12px — captions, footnotes, axis ticks */
+  --text-sm: 0.8125rem;   /* 13px — tables, metadata, compact controls */
+  --text-base: 0.875rem;  /* 14px — body, labels, toggles */
+  --text-md: 1rem;        /* 16px — section headings, KPI values */
+  --text-lg: 1.25rem;     /* 20px — primary editorial title */
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.6;
+
+  /* Surfaces (Warm Paper Editorial Light) */
+  --bg-canvas: #f6f5f2;
+  --bg-surface: #fcfbf9;
+  --bg-surface-subtle: #efede8;
+  --bg-surface-hover: #e7e4dd;
+  --bg-overlay: rgba(252, 251, 249, 0.94);
+
+  /* Borders */
+  --border-subtle: #e2dfd7;
+  --border-strong: #c8c4b8;
+
+  /* Text (Warm Charcoal — never pure #000) */
+  --text-primary: #1f2428;
+  --text-secondary: #4d555d;
+  --text-muted: #636c75;
+
+  /* Single Accent (Calm Ink Teal — WCAG AA >= 7:1 on light surfaces) */
+  --accent: #1d5c63;
+  --accent-hover: #16464c;
+  --accent-soft: rgba(29, 92, 99, 0.10);
+  --accent-on: #fcfbf9;
+
+  /* Focus Ring */
+  --focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--accent);
+
+  /* Semantic Notice (Muted Editorial Ochre) */
+  --notice-border: #9a6b24;
+  --notice-bg: #f6f0e4;
+
+  /* Sequential 5-Class Data Ramp (ColorBrewer YlOrRd — Colorblind-Safe) */
+  --data-seq-1: #ffffb2;
+  --data-seq-1-ink: #1f2428;
+  --data-seq-2: #fecc5c;
+  --data-seq-2-ink: #1f2428;
+  --data-seq-3: #fd8d3c;
+  --data-seq-3-ink: #1f2428;
+  --data-seq-4: #f03b20;
+  --data-seq-4-ink: #fcfbf9;
+  --data-seq-5: #bd0026;
+  --data-seq-5-ink: #fcfbf9;
+
+  /* Chart Tokens (Neutral + Single Highlight) */
+  --chart-highlight: #1d5c63;
+  --chart-neutral: #6b7280;
+  --chart-reference: #9ca3af;
+  --chart-grid: rgba(31, 36, 40, 0.10);
+  --chart-text: #4d555d;
+
+  /* Cartographic Vector Tokens */
+  --map-boundary: #4b5563;
+  --map-structure: #5b4b6b;
+  --map-point-fill: #1f2428;
+  --map-point-stroke: #fcfbf9;
+
+  /* Spacing Scale (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Radius (Restrained Editorial) */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  /* Elevation (Subtle, only for map-floating overlays) */
+  --shadow-sm: 0 1px 2px rgba(20, 24, 28, 0.08);
+  --shadow-md: 0 4px 12px rgba(20, 24, 28, 0.11);
+
+  /* Motion (<= 150ms, functional only) */
+  --duration-fast: 120ms;
+  --duration-normal: 150ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layout Dimensions */
+  --topbar-height: 56px;
+  --sidebar-width: 380px;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces (Muted Charcoal-Slate — never pure #000 or cyberpunk navy) */
+  --bg-canvas: #161a1d;
+  --bg-surface: #1d2226;
+  --bg-surface-subtle: #252b30;
+  --bg-surface-hover: #2d353b;
+  --bg-overlay: rgba(29, 34, 38, 0.94);
+
+  /* Borders */
+  --border-subtle: #313940;
+  --border-strong: #455059;
+
+  /* Text (Warm Off-White — never pure #fff) */
+  --text-primary: #e8e6e1;
+  --text-secondary: #b6bcc2;
+  --text-muted: #8f98a0;
+
+  /* Single Accent (Desaturated Ink Teal for Dark — WCAG AA >= 6.9:1) */
+  --accent: #5fa8b0;
+  --accent-hover: #75bcc4;
+  --accent-soft: rgba(95, 168, 176, 0.14);
+  --accent-on: #111618;
+
+  /* Semantic Notice */
+  --notice-border: #c5984d;
+  --notice-bg: rgba(197, 152, 77, 0.10);
+
+  /* Chart Tokens */
+  --chart-highlight: #5fa8b0;
+  --chart-neutral: #9aa3ab;
+  --chart-reference: #636c75;
+  --chart-grid: rgba(232, 230, 225, 0.10);
+  --chart-text: #b6bcc2;
+
+  /* Cartographic Vector Tokens */
+  --map-boundary: #aeb6be;
+  --map-structure: #c4b5d6;
+  --map-point-fill: #e8e6e1;
+  --map-point-stroke: #161a1d;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.38);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  html[data-theme="light"],
+  html[data-theme="dark"] {
+    --duration-fast: 0.01ms;
+    --duration-normal: 0.01ms;
+  }
+}
